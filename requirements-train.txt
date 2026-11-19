@@ -1,0 +1,9 @@
+# Data preparation, training and evaluation (local or Colab)
+-r requirements.txt
+pandas>=2.1
+scikit-learn>=1.4
+datasets>=2.18
+accelerate>=0.28
+matplotlib>=3.8
+bandit>=1.7
+pytest>=8.0
