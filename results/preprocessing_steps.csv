@@ -1,0 +1,8 @@
+step,rows,vulnerable_rows
+Loaded raw functions,7568,2775
+Removed empty / very short code (<20 chars),7568,2775
+Kept rows linked to the selected CWEs,1910,765
+Removed ambiguous multi-CWE vulnerable rows,1899,754
+Removed identical code with conflicting labels,1807,708
+Removed exact duplicate functions,1788,700
+"Capped per repository (vulnerable<=25, safe<=none)",1637,549
