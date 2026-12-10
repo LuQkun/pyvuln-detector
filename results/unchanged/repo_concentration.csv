@@ -1,0 +1,7 @@
+cls,functions,repos,top_repo,top_repo_functions,top_repo_share
+SAFE,1072,126,https://github.com/getredash/redash,10,0.01
+CWE-22,135,32,https://github.com/gradio-app/gradio,25,0.19
+CWE-601,109,19,https://github.com/nitely/spirit,25,0.23
+CWE-79,151,50,https://github.com/nautobot/nautobot,25,0.17
+CWE-918,89,15,https://github.com/janeczku/calibre-web,25,0.28
+CWE-94,92,14,https://github.com/ethyca/fides,25,0.27

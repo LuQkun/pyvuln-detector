@@ -12,7 +12,7 @@ models/*
 *.db
 !data/**/.gitkeep
 !models/.gitkeep
-!results/*.csv
+!results/**/*.csv
 
 # Python
 __pycache__/
