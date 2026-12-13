@@ -37,9 +37,9 @@ flask --app src.app run
 - Use public data and sample code only.
 
 ## Status
-- [ ] Dataset extraction
-- [ ] Preprocessing
-- [ ] Fine-tuning
+- [x] Dataset extraction: CVEfixes loaded into SQLite, Python functions extracted and counted per CWE (`scripts/00`–`03`)
+- [x] Preprocessing: 5 CWEs (22, 79, 94, 601, 918) plus SAFE; 7,568 → 1,637 functions; split by repository with `StratifiedGroupKFold`, so no project is in both training and test (`scripts/04_preprocess.py`, `results/`)
+- [ ] Fine-tuning: CodeBERT 5-fold cross-validation notebook ready (`notebooks/04_finetune_codebert_cv.ipynb`), not run yet
 - [ ] Evaluation vs Bandit
 - [ ] Remediation mapping
 - [ ] Flask app
