@@ -59,11 +59,36 @@ the validation fold, so the rate on the test fold can differ a little.
 | Logistic regression | CodeBERT | yes | 0.314 | 0.534 | 0.339 | 0.415 | 0.121 |
 | Function length only (check) | CodeBERT | yes | 0.256 | 0.564 | 0.330 | 0.417 | 0.104 |
 
-- Adding Bandit helps: recall rises from 0.280 to 0.339 while the false-positive rate rises only from 0.114 to 0.121. The 95% interval of
-  the macro-F1 gain, resampling repositories, is +0.008 to +0.047.
+- Adding all Bandit findings raises recall from 0.280 to 0.339, but many of these findings name a different weakness from the true one. For
+  example, nine SSRF functions were flagged as CWE-400. With Bandit limited to the five selected CWEs, as the evaluation plan in the report
+  says, recall is only 0.285. Bandit's real value here is wider coverage, such as CWE-78 and CWE-89, which this dataset cannot measure.
 - Letting CodeBERT name the CWE instead of logistic regression gives no measurable gain (95% interval -0.022 to +0.032).
 - Vulnerable against safe is still no better than function length alone, so detection remains the weak part.
 - Ten combinations were tried with two threshold rules, so small differences between them should not be read as real.
+
+## Improved model: source-to-sink features, unchanged setting
+
+Produced by `scripts/08_improve_model.py`; every variant is in `unchanged/improved_model.csv`. `src/data/source_sink.py` follows user input to
+dangerous calls inside a function and gives the counts to logistic regression. The scores come from nested cross-validation: settings and
+threshold are chosen on the four training folds only, and the test fold is used once. Training uses four folds here, three in the tables above.
+
+| Features | Macro-F1 | Vuln precision | Vuln recall | Vuln F1 | False-positive rate | Vuln AUC | CWE type macro-F1 |
+|---|---|---|---|---|---|---|---|
+| Words only (TF-IDF) | 0.281 | 0.522 | 0.298 | 0.380 | 0.112 | 0.649 | 0.367 |
+| Words + characters | 0.291 | 0.548 | 0.326 | 0.409 | 0.110 | 0.688 | 0.361 |
+| Words + source-to-sink | 0.358 | 0.556 | 0.337 | 0.420 | 0.110 | 0.697 | 0.430 |
+| Source-to-sink + length only | 0.341 | 0.547 | 0.330 | 0.412 | 0.112 | 0.704 | 0.480 |
+| **Chosen on the training folds** | **0.352** | 0.565 | 0.346 | 0.429 | 0.109 | 0.702 | 0.465 |
+| Chosen, OR Bandit (all CWEs) | 0.367 | 0.580 | 0.380 | 0.459 | 0.113 | - | - |
+| Chosen, OR Bandit (five CWEs) | 0.354 | 0.567 | 0.349 | 0.432 | 0.109 | - | - |
+
+- The macro-F1 gain over words only is real: 95% interval +0.022 to +0.113, resampling repositories.
+- The gain is mostly in naming the CWE. For vulnerable against safe, the AUC gain over function length alone is not proven (-0.042 to +0.074).
+- About two in three vulnerable functions are still missed at this threshold.
+- The success criterion for false positives (at most five points above Bandit) is not met: 0.113 against 0.007.
+- The hybrid finds 167 of 439 vulnerable functions: 152 by the model and 15 more by Bandit alone. Bandit finds 35 in total.
+- Paired setting (`paired/improved_model.csv`): 0.225 with words, 0.246 with the chosen features. This gain is not proven (-0.019 to +0.073).
+- The saved model uses words + source-to-sink with C = 1, chosen by the same rule on all five folds.
 
 ## Data problem fixed in the unchanged setting
 

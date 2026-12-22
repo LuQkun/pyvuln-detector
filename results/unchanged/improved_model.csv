@@ -1,0 +1,25 @@
+algorithm,accuracy,macro_f1,macro_f1_fold_sd,vuln_precision,vuln_recall,vuln_f1,vuln_fpr,vuln_auc,cwe_type_macro_f1
+words,0.676,0.281,0.049,0.522,0.298,0.38,0.112,0.649,0.367
+"words, OR Bandit (all CWEs)",0.675,0.297,0.056,0.548,0.353,0.429,0.119,,
+"words, OR Bandit (five CWEs)",0.676,0.283,0.051,0.524,0.301,0.382,0.112,,
+words + length,0.674,0.268,0.039,0.544,0.308,0.393,0.105,0.682,0.362
+"words + length, OR Bandit (all CWEs)",0.674,0.288,0.044,0.566,0.36,0.44,0.113,,
+"words + length, OR Bandit (five CWEs)",0.675,0.27,0.041,0.546,0.31,0.395,0.105,,
+words + flow,0.695,0.358,0.091,0.556,0.337,0.42,0.11,0.697,0.43
+"words + flow, OR Bandit (all CWEs)",0.699,0.378,0.109,0.573,0.374,0.452,0.114,,
+"words + flow, OR Bandit (five CWEs)",0.696,0.36,0.093,0.558,0.339,0.422,0.11,,
+words + flow + length,0.694,0.354,0.091,0.562,0.342,0.425,0.109,0.709,0.431
+"words + flow + length, OR Bandit (all CWEs)",0.696,0.369,0.107,0.577,0.376,0.455,0.113,,
+"words + flow + length, OR Bandit (five CWEs)",0.694,0.356,0.093,0.563,0.344,0.427,0.109,,
+words + characters,0.682,0.291,0.043,0.548,0.326,0.409,0.11,0.688,0.361
+"words + characters, OR Bandit (all CWEs)",0.684,0.319,0.054,0.573,0.383,0.459,0.117,,
+"words + characters, OR Bandit (five CWEs)",0.682,0.293,0.044,0.55,0.328,0.411,0.11,,
+words + characters + flow + length,0.692,0.35,0.088,0.571,0.367,0.447,0.113,0.688,0.412
+"words + characters + flow + length, OR Bandit (all CWEs)",0.697,0.372,0.107,0.589,0.408,0.482,0.117,,
+"words + characters + flow + length, OR Bandit (five CWEs)",0.693,0.352,0.089,0.572,0.369,0.449,0.113,,
+flow + length only,0.686,0.341,0.079,0.547,0.33,0.412,0.112,0.704,0.48
+"flow + length only, OR Bandit (all CWEs)",0.686,0.347,0.087,0.559,0.358,0.436,0.116,,
+"flow + length only, OR Bandit (five CWEs)",0.686,0.341,0.079,0.547,0.33,0.412,0.112,,
+CHOSEN on the inner folds,0.693,0.352,0.098,0.565,0.346,0.429,0.109,0.702,0.465
+"CHOSEN on the inner folds, OR Bandit (all CWEs)",0.696,0.367,0.118,0.58,0.38,0.459,0.113,,
+"CHOSEN on the inner folds, OR Bandit (five CWEs)",0.694,0.354,0.1,0.567,0.349,0.432,0.109,,
