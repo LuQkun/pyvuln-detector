@@ -1,0 +1,21 @@
+rule,algorithm,accuracy,macro_f1,macro_f1_fold_sd,vuln_precision,vuln_recall,vuln_f1,vuln_fpr
+fpr10,"CodeBERT detects, CodeBERT names",0.649,0.262,0.062,0.429,0.262,0.325,0.143
+fpr10,"CodeBERT detects, CodeBERT names, OR Bandit",0.65,0.283,0.082,0.468,0.317,0.378,0.147
+fpr10,"LR detects, LR names",0.677,0.288,0.059,0.502,0.28,0.36,0.114
+fpr10,"LR detects, LR names, OR Bandit",0.676,0.303,0.059,0.534,0.339,0.415,0.121
+fpr10,"LR detects, CodeBERT names",0.675,0.29,0.072,0.502,0.28,0.36,0.114
+fpr10,"LR detects, CodeBERT names, OR Bandit",0.676,0.314,0.085,0.534,0.339,0.415,0.121
+fpr10,"LR+CodeBERT detects, CodeBERT names",0.671,0.281,0.067,0.498,0.282,0.36,0.117
+fpr10,"LR+CodeBERT detects, CodeBERT names, OR Bandit",0.672,0.306,0.083,0.532,0.339,0.414,0.122
+fpr10,"Length detects, CodeBERT names",0.67,0.236,0.049,0.551,0.294,0.383,0.098
+fpr10,"Length detects, CodeBERT names, OR Bandit",0.67,0.256,0.07,0.564,0.33,0.417,0.104
+macro,"CodeBERT detects, CodeBERT names",0.586,0.26,0.045,0.388,0.385,0.386,0.249
+macro,"CodeBERT detects, CodeBERT names, OR Bandit",0.586,0.277,0.059,0.406,0.424,0.415,0.254
+macro,"LR detects, LR names",0.596,0.311,0.059,0.443,0.535,0.485,0.276
+macro,"LR detects, LR names, OR Bandit",0.594,0.313,0.062,0.452,0.563,0.501,0.28
+macro,"LR detects, CodeBERT names",0.605,0.313,0.072,0.445,0.497,0.469,0.254
+macro,"LR detects, CodeBERT names, OR Bandit",0.605,0.319,0.081,0.455,0.524,0.487,0.257
+macro,"LR+CodeBERT detects, CodeBERT names",0.63,0.303,0.088,0.458,0.415,0.435,0.201
+macro,"LR+CodeBERT detects, CodeBERT names, OR Bandit",0.631,0.314,0.091,0.475,0.451,0.463,0.204
+macro,"Length detects, CodeBERT names",0.533,0.273,0.067,0.412,0.595,0.486,0.348
+macro,"Length detects, CodeBERT names, OR Bandit",0.533,0.279,0.076,0.417,0.613,0.496,0.351

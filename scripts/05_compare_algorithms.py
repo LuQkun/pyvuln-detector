@@ -115,7 +115,7 @@ def main():
 
     cb = res / "cv_predictions.csv"
     if cb.exists():
-        t = pd.read_csv(cb); t = t[t.split == "test"].set_index(t.method_change_id.astype(str))
+        t = pd.read_csv(cb, dtype={"method_change_id": str}); t = t[t.split == "test"].set_index("method_change_id")
         t = t.loc[df.method_change_id.astype(str)]                            # KeyError = predictions are from other data
         assert (t.class_id.values == df.class_id.values).all() and len(t) == len(df)
         rows.append(from_scores("CodeBERT (fine-tuned)", df, t[[f"prob_{c}" for c in range(n_cls)]].values))
