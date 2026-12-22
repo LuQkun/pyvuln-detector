@@ -15,10 +15,13 @@ Usage: python scripts/02b_extract_unchanged_functions.py
 import argparse
 import ast
 import csv
-import re
 import sqlite3
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.data.clean import TEST_PATH, top_functions
 
 FILES = """
 SELECT f.file_change_id, f.filename, f.old_path, f.hash AS commit_hash, f.code_before,
@@ -36,24 +39,8 @@ SELECT m.file_change_id, m.name, m.start_line, m.end_line, m.before_change
 FROM method_change m JOIN file_change f ON f.file_change_id = m.file_change_id
 WHERE f.programming_language = 'Python'
 """
-TEST_PATH = re.compile(r"(^|/)(tests?|testing)/|(^|/)test_[^/]*\.py$|_tests?\.py$|(^|/)conftest\.py$", re.I)
 COLUMNS = ["method_change_id", "file_change_id", "name", "code", "filename", "commit_hash",
            "repo_url", "cve_ids", "cwe_ids", "label", "source"]
-
-
-def top_functions(tree):
-    """Module-level functions and class methods, without functions nested inside other functions."""
-    out = []
-
-    def visit(node):
-        for child in ast.iter_child_nodes(node):
-            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                out.append(child)
-            elif isinstance(child, ast.ClassDef):
-                visit(child)
-
-    visit(tree)
-    return out
 
 
 def main():

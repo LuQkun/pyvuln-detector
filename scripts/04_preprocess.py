@@ -6,12 +6,15 @@ Classes: one class per selected CWE = function before the fix; SAFE (id 0) comes
   both      = patched + unchanged
 Usage: python scripts/04_preprocess.py --cwes CWE-79 CWE-22 --safe-source unchanged --outdir data/processed/unchanged --resdir results/unchanged
 """
-import argparse, json, re
+import argparse, json, re, sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.utils.class_weight import compute_class_weight
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.data.clean import is_test, normalise_layout
 
 def norm(code: str) -> str:
     return re.sub(r"\s+", " ", code).strip()
@@ -75,6 +78,17 @@ def main():
         step("Added unchanged functions as SAFE candidates", df)
     df = df.dropna(subset=["code"]); df["code"] = df["code"].astype(str)
     df = df[df["code"].map(norm).str.len() >= a.min_chars]; step(f"Removed empty / very short code (<{a.min_chars} chars)", df)
+
+    if a.safe_source != "patched":
+        # The two sources differ in indentation, test code and Python 2 code. Remove these differences, or the
+        # model can tell SAFE from vulnerable without looking at the weakness. The paired setting has one source.
+        paths = pd.read_csv("data/processed/file_paths.csv", dtype=str).set_index("file_change_id")["path"]
+        df["path"] = df["file_change_id"].astype(str).map(paths)
+        if df["path"].isna().any():
+            raise SystemExit("Some files have no path. Run scripts/02c_extract_file_paths.py again.")
+        df = df[[not is_test(n, p) for n, p in zip(df["name"], df["path"])]]; step("Removed test functions and test files", df)
+        df["code"] = df["code"].map(normalise_layout)
+        df = df.dropna(subset=["code"]); step("Normalised indentation, removed code that is not Python 3", df)
 
     df["sel"] = df["cwe_ids"].fillna("").str.split(",").map(lambda l: sorted(set(l) & selected))
     df = df[df["sel"].map(len) >= 1]; step("Kept rows linked to the selected CWEs", df)

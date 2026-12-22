@@ -1,0 +1,8 @@
+algorithm,accuracy,macro_f1,macro_f1_fold_sd,vuln_precision,vuln_recall,vuln_f1,vuln_fpr,vuln_auc,cwe_type_macro_f1
+Always SAFE (sanity check),0.665,0.133,0.001,0.0,0.0,0.0,0.0,0.5,0.073
+Function length only (sanity check),0.112,0.092,0.023,0.338,0.92,0.494,0.91,0.496,0.16
+Logistic regression (TF-IDF),0.626,0.222,0.041,0.408,0.137,0.205,0.1,0.545,0.377
+Linear SVM (TF-IDF),0.632,0.234,0.053,0.411,0.131,0.199,0.095,0.542,0.386
+Random forest (TF-IDF),0.66,0.152,0.017,0.452,0.026,0.048,0.016,0.526,0.314
+Bandit (five selected CWEs),0.664,0.136,0.005,0.5,0.004,0.007,0.002,,
+"Bandit (any CWE, medium or high)",,,,0.493,0.062,0.11,0.032,,
