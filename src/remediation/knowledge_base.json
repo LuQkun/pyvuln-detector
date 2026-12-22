@@ -1,0 +1,65 @@
+{
+  "CWE-22": {
+    "name": "Path traversal",
+    "owasp": "A01:2021 Broken Access Control",
+    "why": "User input is used to build a file path, so '../' can lead to files outside the intended folder.",
+    "fix": "Build the full path, then check that it is still inside the allowed folder before opening it.",
+    "example": "base = Path('/srv/files').resolve()\npath = (base / name).resolve()\nif not path.is_relative_to(base):\n    abort(404)"
+  },
+  "CWE-79": {
+    "name": "Cross-site scripting (XSS)",
+    "owasp": "A03:2021 Injection",
+    "why": "User input is placed in a web page without escaping, so an attacker's script can run in the victim's browser.",
+    "fix": "Pass the value to a template file with auto-escaping. Do not join it into HTML text or mark it as safe.",
+    "example": "return render_template('hello.html', name=name)   # {{ name }} is escaped"
+  },
+  "CWE-94": {
+    "name": "Code injection",
+    "owasp": "A03:2021 Injection",
+    "why": "User input is run as code or as a template, so an attacker can run their own commands on the server.",
+    "fix": "Do not use eval or exec on input. Read plain values with ast.literal_eval. For web pages, pass the value to a template file instead of joining it into template text.",
+    "example": "value = ast.literal_eval(text)                    # instead of eval(text)\nreturn render_template('hello.html', name=name)   # instead of render_template_string(...)"
+  },
+  "CWE-601": {
+    "name": "Open redirect",
+    "owasp": "A01:2021 Broken Access Control",
+    "why": "The redirect address comes from user input, so a link to this site can send people to a phishing page.",
+    "fix": "Redirect to a fixed page, or choose the page from a list kept on the server.",
+    "example": "PAGES = {'home': '/', 'profile': '/profile'}\nreturn redirect(PAGES.get(request.args.get('next'), '/'))"
+  },
+  "CWE-918": {
+    "name": "Server-side request forgery (SSRF)",
+    "owasp": "A10:2021 Server-Side Request Forgery",
+    "why": "The server requests an address given by the user, so an attacker can reach internal systems through it.",
+    "fix": "Allow only known hosts over HTTPS, and do not follow redirects.",
+    "example": "u = urlparse(url)\nif u.scheme != 'https' or u.hostname not in ALLOWED_HOSTS:\n    abort(400)\nrequests.get(url, timeout=5, allow_redirects=False)"
+  },
+  "CWE-78": {
+    "name": "OS command injection",
+    "owasp": "A03:2021 Injection",
+    "why": "Text is passed to the system shell, so extra commands inside the input can be run.",
+    "fix": "Pass the command as a list without shell=True, and check the input against an allowed pattern first.",
+    "example": "subprocess.run(['ping', '-c', '1', host], timeout=5)"
+  },
+  "CWE-89": {
+    "name": "SQL injection",
+    "owasp": "A03:2021 Injection",
+    "why": "User input is joined into an SQL query, so it can change what the query does.",
+    "fix": "Use a parameterised query and pass the values separately.",
+    "example": "cur.execute('SELECT * FROM users WHERE id = ?', (user_id,))"
+  },
+  "CWE-502": {
+    "name": "Unsafe deserialisation",
+    "owasp": "A08:2021 Software and Data Integrity Failures",
+    "why": "Loading untrusted data with pickle or an unsafe YAML loader can run code hidden in that data.",
+    "fix": "Use JSON for untrusted data, or yaml.safe_load for YAML.",
+    "example": "data = json.loads(text)"
+  },
+  "CWE-400": {
+    "name": "Uncontrolled resource consumption",
+    "owasp": "Not in the OWASP Top 10 (2021) mapping",
+    "why": "The call has no limit, for example a web request without a timeout, so it can hang and block the service.",
+    "fix": "Always set a timeout and a size limit.",
+    "example": "requests.get(url, timeout=5)"
+  }
+}

@@ -1,7 +1,7 @@
 # AI-Based Python Vulnerability Detection and Recommendation System
 
 Final Year Project (Bachelor of Cybersecurity Technology, UniKL MIIT).
-Detects selected vulnerabilities in Python functions using a fine-tuned CodeBERT model, classifies them by CWE, and shows remediation guidance based on CWE and OWASP. Compared with Bandit.
+Detects selected vulnerabilities in Python functions using logistic regression with source-to-sink features combined with Bandit, classifies them by CWE, and shows remediation guidance based on CWE and OWASP. A fine-tuned CodeBERT and other algorithms are compared on the same data (see `results/algorithm_comparison.md`).
 
 ## Structure
 | Path | Purpose |
@@ -11,7 +11,7 @@ Detects selected vulnerabilities in Python functions using a fine-tuned CodeBERT
 | `notebooks/` | Colab training notebooks |
 | `scripts/` | Command-line scripts (download, preprocess, evaluate) |
 | `src/data/` | Dataset extraction and preprocessing code |
-| `src/training/` | Fine-tuning code |
+| `src/training/` | Production model |
 | `src/evaluation/` | Metrics, threshold tuning, Bandit comparison |
 | `src/remediation/` | CWE to OWASP/CWE remediation mapping |
 | `src/app/` | Flask web application |
@@ -26,22 +26,29 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements-train.txt
 ```
 
-## Run the app (after the model is trained)
+## Run the demo
+```bash
+python scripts/09_train_final_model.py                    # once; needs data/processed/unchanged/all_folds.csv
+python scripts/06_demo_scan.py examples/demo_views.py
+python -m pytest
+```
+
+## Run the app (planned for FYP2)
 ```bash
 flask --app src.app run
 ```
 
 ## Notes
 - The prototype analyses code statically and never executes it.
-- Model weights are large: host them on the Hugging Face Hub, not in Git.
+- The model file is not in Git. Its SHA-256 hash is checked before it is loaded.
 - Use public data and sample code only.
 
 ## Status
-- [ ] Dataset extraction
-- [ ] Preprocessing
-- [ ] Fine-tuning
-- [ ] Evaluation vs Bandit
-- [ ] Remediation mapping
+- [x] Dataset extraction
+- [x] Preprocessing
+- [x] CodeBERT fine-tuning and algorithm comparison
+- [x] Evaluation vs Bandit (first results)
+- [x] Remediation mapping (advice text still to be reviewed by the team)
 - [ ] Flask app
 - [ ] Testing
 - [ ] Deployment

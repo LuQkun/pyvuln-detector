@@ -1,0 +1,24 @@
+# Progress log
+
+Dates before 22 December 2026 come from the Git history. Screenshots are in `docs/screenshots/`.
+
+| Date | Work done | Result or evidence |
+|---|---|---|
+| 19 Nov 2026 | Project structure created | First commit |
+| 10 Dec 2026 | CVEfixes downloaded, Python functions extracted, CWEs explored, data cleaned and split into five folds by project | `results/*/preprocessing_steps.csv` |
+| 10 Dec 2026 | CodeBERT training notebook written; unchanged setting added next to the paired setting | `notebooks/04_finetune_codebert_cv.ipynb` |
+| 22 Dec 2026 | Data problem found and fixed: the two groups had different indentation, so a model could cheat | `src/data/clean.py`, `tests/test_clean.py` |
+| 22 Dec 2026 | CodeBERT trained on Colab (Tesla T4) with five folds | Macro-F1 0.277 +/- 0.066 over the folds; 279 of 1,511 functions cut at 512 tokens; `2026-12-22_colab_*.png` |
+| 22 Dec 2026 | Logistic regression, SVM, random forest, CodeBERT and Bandit compared | Logistic regression selected; `results/algorithm_comparison.md` |
+| 22 Dec 2026 | Source-to-sink features added and tested with nested cross-validation | Macro-F1 0.281 to 0.352, 95% interval of the gain +0.022 to +0.113 |
+| 22 Dec 2026 | Final model saved with threshold and SHA-256 hash; scanner, fix advice and new demo written | 21 tests pass; 205 lines scanned in 5.4 to 6.1 s; `2026-12-22_demo_*.png`, `2026-12-22_tests.png` |
+| 22 Dec 2026 | Report: Chapters 1 to 3 updated, FYP1 parts of Chapters 4 and 5 written | Report on the Desktop |
+
+## Open points
+
+- Supervisor: the false-positive target (at most five points above Bandit) is not met; keep, change the threshold, or change the target?
+- Supervisor: count all Bandit findings, or only the five selected CWEs?
+- Supervisor: Objective 2 now says "trained", not "fine-tuned", machine learning model.
+- Team: check every entry of `src/remediation/knowledge_base.json` against the CWE and OWASP pages.
+- Team: check a random sample of the labels by hand.
+- FYP2: file size and function limits, Flask web interface and its tests.
