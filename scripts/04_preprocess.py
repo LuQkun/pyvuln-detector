@@ -1,14 +1,20 @@
 """Phase 3: filter to selected CWEs, clean, deduplicate and split by project (no leakage).
 
-Classes: SAFE (id 0) = function after the fix; one class per selected CWE = function before the fix.
-Usage: python scripts/04_preprocess.py --cwes CWE-89 CWE-78 CWE-22
+Classes: one class per selected CWE = function before the fix; SAFE (id 0) comes from --safe-source:
+  patched   = the same functions after the fix (hard, paired setting)
+  unchanged = functions in the same files that the fix did not touch (scripts/02b_extract_unchanged_functions.py)
+  both      = patched + unchanged
+Usage: python scripts/04_preprocess.py --cwes CWE-79 CWE-22 --safe-source unchanged --outdir data/processed/unchanged --resdir results/unchanged
 """
-import argparse, json, re
+import argparse, json, re, sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.utils.class_weight import compute_class_weight
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.data.clean import is_test, normalise_layout
 
 def norm(code: str) -> str:
     return re.sub(r"\s+", " ", code).strip()
@@ -51,6 +57,9 @@ def main():
     p.add_argument("--max-per-repo", type=int, default=0, help="cap vulnerable functions per repository per CWE (0 = no cap)")
     p.add_argument("--max-safe-per-repo", type=int, default=0, help="cap SAFE functions per repository (0 = no cap)")
     p.add_argument("--cv-folds", type=int, default=5, help="project-grouped stratified folds written to all_folds.csv")
+    p.add_argument("--safe-source", choices=["patched", "unchanged", "both"], default="patched",
+                   help="where SAFE examples come from (see module docstring)")
+    p.add_argument("--unchanged-csv", default="data/processed/python_unchanged_functions.csv")
     a = p.parse_args()
     selected = set(a.cwes)
     log = []
@@ -60,9 +69,26 @@ def main():
         log.append((name, len(d), int((d["class"] != "SAFE").sum()) if "class" in d else int((d["label"] == 1).sum()))); print(f"{name:<55}{len(d):>8}")
 
     df = pd.read_csv(a.csv)
+    df["source"] = np.where(df["label"] == 1, "vulnerable", "patched")
     print(f"{'Step':<55}{'Rows':>8}"); step("Loaded raw functions", df)
+    if a.safe_source != "patched":
+        if a.safe_source == "unchanged":
+            df = df[df["label"] == 1]; step("Dropped after-fix (patched) SAFE rows", df)
+        df = pd.concat([df, pd.read_csv(a.unchanged_csv)], ignore_index=True)
+        step("Added unchanged functions as SAFE candidates", df)
     df = df.dropna(subset=["code"]); df["code"] = df["code"].astype(str)
     df = df[df["code"].map(norm).str.len() >= a.min_chars]; step(f"Removed empty / very short code (<{a.min_chars} chars)", df)
+
+    if a.safe_source != "patched":
+        # The two sources differ in indentation, test code and Python 2 code. Remove these differences, or the
+        # model can tell SAFE from vulnerable without looking at the weakness. The paired setting has one source.
+        paths = pd.read_csv("data/processed/file_paths.csv", dtype=str).set_index("file_change_id")["path"]
+        df["path"] = df["file_change_id"].astype(str).map(paths)
+        if df["path"].isna().any():
+            raise SystemExit("Some files have no path. Run scripts/02c_extract_file_paths.py again.")
+        df = df[[not is_test(n, p) for n, p in zip(df["name"], df["path"])]]; step("Removed test functions and test files", df)
+        df["code"] = df["code"].map(normalise_layout)
+        df = df.dropna(subset=["code"]); step("Normalised indentation, removed code that is not Python 3", df)
 
     df["sel"] = df["cwe_ids"].fillna("").str.split(",").map(lambda l: sorted(set(l) & selected))
     df = df[df["sel"].map(len) >= 1]; step("Kept rows linked to the selected CWEs", df)
@@ -83,7 +109,9 @@ def main():
             vul = vul.groupby(["class", "repo_url"]).head(a.max_per_repo)
         if a.max_safe_per_repo:
             safe = safe.groupby("repo_url").head(a.max_safe_per_repo)
-        df = pd.concat([vul, safe]).sort_values("method_change_id").reset_index(drop=True)
+        ids = pd.concat([vul, safe])["method_change_id"]          # numeric CVEfixes ids first, then "u..." unchanged ids
+        order = pd.DataFrame({"n": pd.to_numeric(ids, errors="coerce"), "s": ids.astype(str)}).sort_values(["n", "s"]).index
+        df = pd.concat([vul, safe]).loc[order].reset_index(drop=True)
         step(f"Capped per repository (vulnerable<={a.max_per_repo or 'none'}, safe<={a.max_safe_per_repo or 'none'})", df)
     counts = df["class"].value_counts()
     missing = [c for c in sorted(selected) if counts.get(c, 0) == 0]
@@ -100,7 +128,7 @@ def main():
         sub = df[df["class"] == c]; top = sub["repo_url"].value_counts()
         rows.append(dict(cls=c, functions=len(sub), repos=len(top), top_repo=top.index[0], top_repo_functions=int(top.iloc[0]),
                          top_repo_share=round(top.iloc[0] / len(sub), 2)))
-    conc = pd.DataFrame(rows); out0 = Path(a.resdir); out0.mkdir(exist_ok=True)
+    conc = pd.DataFrame(rows); out0 = Path(a.resdir); out0.mkdir(parents=True, exist_ok=True)
     conc.to_csv(out0 / "repo_concentration.csv", index=False)
     print("\nRepository concentration (share of a class held by its largest repository):")
     print(conc[["cls", "functions", "repos", "top_repo_functions", "top_repo_share"]].to_string(index=False))
@@ -120,11 +148,12 @@ def main():
     ct["repos"] = df.groupby("fold")["repo_url"].nunique()
     print(f"\n{a.cv_folds}-fold project-grouped split (smallest class in any fold: {best_m}):\n{ct.to_string()}")
     Path(a.outdir).mkdir(parents=True, exist_ok=True)
-    df[["method_change_id", "repo_url", "name", "code", "class", "class_id", "fold"]].to_csv(Path(a.outdir) / "all_folds.csv", index=False)
+    df[["method_change_id", "repo_url", "name", "code", "class", "class_id", "source", "fold"]].to_csv(Path(a.outdir) / "all_folds.csv", index=False)
+    print("\nSAFE rows by source:", df.loc[df["class"] == "SAFE", "source"].value_counts().to_dict())
     ct.to_csv(out0 / "fold_distribution.csv")
 
     tr, va, te, used_seed = split_by_project(df, a.test_size, a.val_size, a.seed, a.min_eval)
-    cols = ["method_change_id", "repo_url", "name", "code", "class", "class_id"]
+    cols = ["method_change_id", "repo_url", "name", "code", "class", "class_id", "source"]
     out = Path(a.outdir); res = Path(a.resdir); out.mkdir(parents=True, exist_ok=True); res.mkdir(exist_ok=True)
     for name, d in (("train", tr), ("val", va), ("test", te)):
         d[cols].to_csv(out / f"{name}.csv", index=False)

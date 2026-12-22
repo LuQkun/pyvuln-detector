@@ -1,0 +1,12 @@
+step,rows,vulnerable_rows
+Loaded raw functions,7568,2775
+Dropped after-fix (patched) SAFE rows,2775,2775
+Added unchanged functions as SAFE candidates,35756,2775
+Removed empty / very short code (<20 chars),35754,2775
+Removed test functions and test files,34861,1882
+"Normalised indentation, removed code that is not Python 3",34805,1826
+Kept rows linked to the selected CWEs,7771,575
+Removed ambiguous multi-CWE vulnerable rows,7760,564
+Removed identical code with conflicting labels,7661,519
+Removed exact duplicate functions,6744,514
+"Capped per repository (vulnerable<=25, safe<=10)",1511,439
