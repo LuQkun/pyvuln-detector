@@ -22,6 +22,7 @@ Dates before 22 December 2026 come from the Git history. Screenshots are in `doc
 | 23 Dec 2026 | Website limits added: 100 KB, 200 functions, 10 scans a minute, Bandit timeout, security headers, no code in the log | 44 tests pass |
 | 23 Dec 2026 | Slow step found with a hostile file and fixed: one 4 KB expression took 14 seconds, because nested parts were read again and again | Feature values identical for all 1,511 functions, so the model and its scores did not change |
 | 23 Dec 2026 | Accounts added: passkeys, or password with authenticator app; recovery codes, sign-out of all devices, account deletion. No e-mail is collected | 85 tests pass, 38 of them on accounts and attacks (SQL injection, guessing, CSRF, fake site, replay); `2026-12-23_web_signin.jpg`, `2026-12-23_web_account.jpg` |
+| 23 Dec 2026 | Report and slides updated with the website: use case and sequence diagrams, page design, accounts, FR7, new test tables; two references added (NIST SP 800-63B-4, W3C Web Authentication) | 79 pages, 14 slides; 205-line file: 0.7 s on the website, 4.4 s on the command line |
 
 ## Decisions (team, 23 December 2026)
 
@@ -36,4 +37,4 @@ Dates before 22 December 2026 come from the Git history. Screenshots are in `doc
 - Team: check the 60 sampled labels by hand, each member alone first.
 - FYP2: reduce false alarms.
 - FYP2: put the website online (HTTPS, free host) after the supervisor confirms the host and address.
-- Report and slides: add the website, because they still say that it is built in FYP2.
+- Team: test the sign-in with a real fingerprint or device PIN. The tests use a passkey made in software.
