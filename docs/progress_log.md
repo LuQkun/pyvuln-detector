@@ -14,6 +14,10 @@ Dates before 22 December 2026 come from the Git history. Screenshots are in `doc
 | 22 Dec 2026 | Final model saved with threshold and SHA-256 hash; scanner, fix advice and new demo written | 21 tests pass; 205 lines scanned in 5.4 to 6.1 s; `2026-12-22_demo_*.png`, `2026-12-22_tests.png` |
 | 22 Dec 2026 | Report: Chapters 1 to 3 updated, FYP1 parts of Chapters 4 and 5 written | Report on the Desktop |
 | 23 Dec 2026 | Team decisions recorded below; report Section 3.10 and Chapter 5 worded to match | No score changed |
+| 23 Dec 2026 | All 56 references checked against Crossref or their web page; links, volume and pages added where missing | All found and all cited in the report |
+| 23 Dec 2026 | Fix advice compared with the MITRE CWE mitigations and the OWASP Top 10 (2021) CWE lists | One entry changed: CWE-94 now suggests JSON, not `ast.literal_eval`; `2026-12-23_demo_full.png` |
+| 23 Dec 2026 | Random sample of 60 functions drawn for the label check | `scripts/10_sample_labels.py`; not checked yet |
+| 23 Dec 2026 | Report: Appendices A to C added; first version of the FYP1 slides made | 73 pages, 13 slides |
 
 ## Decisions (team, 23 December 2026)
 
@@ -24,7 +28,7 @@ Dates before 22 December 2026 come from the Git history. Screenshots are in `doc
 ## Open points
 
 - Supervisor: confirm the three decisions above.
-- Team: check every entry of `src/remediation/knowledge_base.json` against the CWE and OWASP pages.
-- Team: check a random sample of the labels by hand.
+- Team: read every entry of `src/remediation/knowledge_base.json` and confirm it.
+- Team: check the 60 sampled labels by hand, each member alone first.
 - FYP2: reduce false alarms.
 - FYP2: file size and function limits, Flask web interface and its tests.
