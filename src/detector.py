@@ -12,6 +12,7 @@ from src.data.source_sink import find_flows
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL, META = ROOT / "models/production.joblib", ROOT / "models/production.json"
+BANDIT_SECONDS = 60
 ADVICE = json.loads((ROOT / "src/remediation/knowledge_base.json").read_text(encoding="utf-8"))
 
 
@@ -35,22 +36,35 @@ def advice_for(cwe):
 
 
 def run_bandit(source):
-    run = subprocess.run([sys.executable, "-m", "bandit", "-", "-f", "json", "-q"], input=source, capture_output=True, text=True, encoding="utf-8")
     try:
+        run = subprocess.run([sys.executable, "-m", "bandit", "-", "-f", "json", "-q"], input=source, capture_output=True, text=True,
+                             encoding="utf-8", timeout=BANDIT_SECONDS)
         results = json.loads(run.stdout)["results"]
+    except subprocess.TimeoutExpired:
+        raise ScanError("The scan took too long. Try a smaller file.") from None
     except (ValueError, KeyError):
         raise ScanError("Bandit could not scan this code.") from None
     return [i for i in results if i["issue_severity"] in ("MEDIUM", "HIGH")]
 
 
-def scan(source, model, threshold):
+def scan(source, model, threshold, max_functions=None):
     """One result per function, in file order."""
     try:
+        return _scan(source, model, threshold, max_functions)
+    except RecursionError:
+        raise ScanError("This code is nested too deeply to scan.") from None
+
+
+def _scan(source, model, threshold, max_functions):
+    try:
         functions = top_functions(ast.parse(source))
-    except (SyntaxError, ValueError, RecursionError, MemoryError) as e:
-        raise ScanError(f"Not valid Python 3 code: {type(e).__name__}") from None
+    except (SyntaxError, ValueError, MemoryError) as e:
+        line = getattr(e, "lineno", None)
+        raise ScanError("Not valid Python 3 code." + (f" Check line {line}." if line else "")) from None
     if not functions:
         raise ScanError("No functions found in this file.")
+    if max_functions and len(functions) > max_functions:
+        raise ScanError(f"This file has {len(functions)} functions. The limit is {max_functions}.")
     codes = [normalise_layout(ast.get_source_segment(source, f)) for f in functions]
     issues, classes, out = run_bandit(source), list(model.classes_), []
     for fn, code, p in zip(functions, codes, model.predict_proba(codes)):
@@ -62,10 +76,11 @@ def scan(source, model, threshold):
         cwe = max(prob, key=prob.get) if by_model else rule
         evidence = []
         if by_model:
-            evidence = [f"line {fn.lineno + f.line - 1}: {'user input' if f.source == 'request' else 'a parameter'} reaches {f.sink}()"
+            evidence = [(fn.lineno + f.line - 1, f"{'user input' if f.source == 'request' else 'a parameter'} reaches {f.sink}()")
                         for f in find_flows(code) if f.cwe == cwe and f.source]
         if issue:
-            evidence.append(f"line {issue['line_number']}: Bandit {issue['test_id']}, {issue['issue_text'].splitlines()[0]}")
-        out.append({"function": fn.name, "line": fn.lineno, "risk": float(risk), "cwe": cwe, "evidence": evidence,
+            evidence.append((issue["line_number"], f"Bandit {issue['test_id']}, {issue['issue_text'].splitlines()[0]}"))
+        out.append({"function": fn.name, "line": fn.lineno, "end_line": fn.end_lineno, "risk": float(risk), "cwe": cwe,
+                    "evidence": [f"line {n}: {text}" for n, text in evidence], "evidence_lines": sorted({n for n, _ in evidence}),
                     "found_by": [n for n, hit in (("model", by_model), ("Bandit", issue)) if hit]})
     return out

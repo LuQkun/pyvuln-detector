@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Your account | PyVuln{% endblock %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block main %}
+<div class="narrow">
+  <h1>{{ g.user.name }}</h1>
+  <section class="card">
+    <h2>Passkeys</h2>
+    {% if keys %}<ul class="keys">{% for id, made in keys %}
+      <li><span>Added {{ made }}</span>
+        <form method="post" action="{{ url_for('passkey_remove') }}">{{ csrf() }}<input type="hidden" name="key" value="{{ id }}"><button class="plain" aria-label="Remove the passkey added {{ made }}, number {{ loop.index }}">Remove</button></form></li>
+    {% endfor %}</ul>{% else %}<p>You have no passkey. Add one to sign in without a password.</p>{% endif %}
+    <form class="passkey" data-start="{{ url_for('passkey_new_options') }}" data-finish="{{ url_for('passkey_new') }}">
+      <button disabled>Add a passkey</button>
+      <p class="status" role="alert">Passkeys need JavaScript and an up-to-date browser.</p>
+    </form>
+  </section>
+  {% if g.user.password %}
+  <section class="card">
+    <h2>Password and authenticator app</h2>
+    <p>On. A password works only together with a code from the app.</p>
+    <p class="row"><a class="button plain" href="{{ url_for('password') }}">Change password</a></p>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>Recovery codes</h2>
+    <p>{{ left }} unused. New codes replace the old ones.</p>
+    <form method="post" action="{{ url_for('codes_new') }}">{{ csrf() }}<button class="plain">Make new codes</button></form>
+  </section>
+  <section class="card">
+    <h2>Sign out</h2>
+    <form method="post" action="{{ url_for('signout') }}" class="row">{{ csrf() }}<button>Sign out</button> <button class="plain" name="all" value="1">Sign out all devices</button></form>
+  </section>
+  <details class="card">
+    <summary>Delete account</summary>
+    <form method="post" action="{{ url_for('account_delete') }}">{{ csrf() }}
+      <p>This removes your user name, passkeys and codes. It cannot be undone.</p>
+      <label for="name">Type your user name to confirm</label>
+      <input id="name" name="name" required autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="danger">Delete my account</button>
+    </form>
+  </details>
+</div>
+{% endblock %}

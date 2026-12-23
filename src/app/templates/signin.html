@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign in | PyVuln{% endblock %}
+{% block main %}
+<div class="narrow">
+  <h1>Sign in</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <section class="card">
+    <h2>With a passkey</h2>
+    <p>Use your fingerprint, face or device PIN. You do not need to type your user name.</p>
+    <form class="passkey" data-start="{{ url_for('passkey_signin_options') }}" data-finish="{{ url_for('passkey_signin') }}">
+      <button disabled>Sign in with a passkey</button>
+      <p class="status" role="alert">Passkeys need JavaScript and an up-to-date browser.</p>
+    </form>
+  </section>
+  <details class="card" {% if error %}open{% endif %}>
+    <summary>Use a password and an authenticator app</summary>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="name">User name</label>
+      <input id="name" name="name" value="{{ name }}" required maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+      <label for="code">6-digit code from the app</label>
+      <input id="code" name="code" required autocomplete="one-time-code" maxlength="30" aria-describedby="code-note">
+      <p id="code-note" class="hint">Each code works once. Lost your phone? Type a recovery code here.</p>
+      <button>Sign in</button>
+    </form>
+  </details>
+  <p>New here? <a href="{{ url_for('signup') }}">Create account</a></p>
+  <p>Lost your passkey? <a href="{{ url_for('recover') }}">Use a recovery code</a></p>
+</div>
+{% endblock %}

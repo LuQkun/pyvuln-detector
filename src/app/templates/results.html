@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ flagged|length }} of {{ results|length }} functions flagged | PyVuln{% endblock %}
+{% macro code_lines(r) %}<div class="code" tabindex="0" role="region" aria-label="Code of {{ r.function }}"><table><tbody>
+{% for n, text in r.code %}<tr{% if n in r.evidence_lines %} class="hit"{% endif %}><td class="n">{{ n }}</td><td><code>{{ text }}</code></td></tr>
+{% endfor %}</tbody></table></div>{% endmacro %}
+{% block main %}
+<div class="intro results-head">
+  <div>
+    {% if sample %}<p class="tag">Sample file</p>{% endif %}
+    <h1>{{ flagged|length }} of {{ results|length }} function{{ "" if results|length == 1 else "s" }} flagged</h1>
+    <p>{% if flagged %}Start with the flagged functions and check the marked lines.{% else %}Nothing was flagged, but this does not prove that the code is safe.{% endif %} Scanned in {{ "%.1f"|format(seconds) }} seconds.</p>
+  </div>
+  <a class="button" href="{{ url_for('index') }}">{{ "Scan your own code" if sample else "Scan other code" }}</a>
+</div>
+<div class="report">
+  <nav class="functions" aria-label="Functions in this scan">
+    <ol>
+      {% for r in results %}
+      <li><a href="#f{{ loop.index }}"><span class="name">{{ r.function }}</span>
+        <span class="state {{ 'bad' if r.cwe else 'none' }}">{{ r.cwe or "No finding" }}</span></a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+  <div class="cards">
+    {% for r in results %}
+    <article id="f{{ loop.index }}" class="card {{ 'flagged' if r.cwe }}">
+      <header>
+        <h2>{{ r.function }}</h2>
+        <p>Line{% if r.end_line != r.line %}s {{ r.line }} to {{ r.end_line }}{% else %} {{ r.line }}{% endif %}</p>
+      </header>
+      {% if r.cwe %}
+      <p class="weakness"><b>{{ r.cwe }}</b> {{ r.advice.name }}{% if r.advice.owasp.startswith("A") %} <span>OWASP {{ r.advice.owasp }}</span>{% endif %}</p>
+      {% endif %}
+      <dl class="facts">
+        <div><dt>Risk score from the model</dt><dd><meter min="0" max="1" high="{{ threshold }}" value="{{ r.risk }}">{{ "%.2f"|format(r.risk) }}</meter> {{ "%.3f"|format(r.risk) }} <small>(flagged above {{ "%.3f"|format(threshold) }})</small></dd></div>
+        <div><dt>Found by</dt><dd>{{ (r.found_by|join(" and "))|replace("model", "Model") if r.found_by else "Neither the model nor Bandit" }}</dd></div>
+      </dl>
+      {% if r.cwe %}
+      {{ code_lines(r) }}
+      <div class="advice">
+        <section><h3>Evidence</h3>
+          {% if r.evidence %}<ul>{% for e in r.evidence %}<li>{{ e[0]|upper }}{{ e[1:] }}</li>{% endfor %}</ul>
+          {% else %}<p>The words in this function look like known vulnerable code. No single line stands out, so read the whole function.</p>{% endif %}
+        </section>
+        {% if r.advice.why %}<section><h3>Why it is risky</h3><p>{{ r.advice.why }}</p></section>{% endif %}
+        <section><h3>How to fix it</h3>
+          {% if r.advice.example %}<p>{{ r.advice.fix }}</p><pre tabindex="0"><code>{{ r.advice.example }}</code></pre>
+          {% else %}<p>Read the description and the mitigations on the CWE page.</p>{% endif %}
+          <p><a href="https://cwe.mitre.org/data/definitions/{{ r.cwe[4:] }}.html" target="_blank" rel="noopener noreferrer">Read about {{ r.cwe }} on the MITRE website</a></p>
+        </section>
+      </div>
+      {% else %}
+      <details><summary>Show code</summary>{{ code_lines(r) }}</details>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -52,19 +52,41 @@ def dotted(node) -> str:
     return ""
 
 
+def _reads_request(n) -> bool:
+    return isinstance(n, ast.Attribute) and n.attr in REQUEST_FIELDS and dotted(n.value).split(".")[-1] in ("request", "req")
+
+
+def _source(n, tracked) -> str:
+    """The source that this one node is, without the nodes inside it."""
+    if _reads_request(n) or isinstance(n, ast.Call) and dotted(n.func).split(".")[-1] in INPUT_CALLS:
+        return "request"
+    return tracked.get(n.id, "") if isinstance(n, ast.Name) else ""
+
+
 def _origin(expr, tracked) -> str:
     """The strongest source that an expression contains."""
     found = ""
     for n in ast.walk(expr):
-        if isinstance(n, ast.Attribute) and n.attr in REQUEST_FIELDS and dotted(n.value).split(".")[-1] in ("request", "req"):
-            return "request"
-        if isinstance(n, ast.Call) and dotted(n.func).split(".")[-1] in INPUT_CALLS:
-            return "request"
-        if isinstance(n, ast.Name) and n.id in tracked:
-            if tracked[n.id] == "request":
-                return "request"
-            found = "parameter"
+        source = _source(n, tracked)
+        if source == "request":
+            return source
+        found = found or source
     return found
+
+
+def _html_with_tracked_value(fn, tracked) -> int:
+    """Count string expressions that hold both HTML text and a tracked value. Each node is read once, inner nodes first,
+    because reading every nested expression again would take minutes on one very long expression."""
+    has, count = {}, 0
+    for n in reversed(list(ast.walk(fn))):
+        value = bool(_source(n, tracked))
+        html = isinstance(n, ast.Constant) and isinstance(n.value, str) and "<" in n.value and ">" in n.value
+        for child in ast.iter_child_nodes(n):
+            child_value, child_html = has.get(child, (False, False))
+            value, html = value or child_value, html or child_html
+        has[n] = value, html
+        count += isinstance(n, (ast.JoinedStr, ast.BinOp)) and value and html
+    return count
 
 
 def _track(fn) -> dict:
@@ -136,8 +158,5 @@ def features(code: str) -> list[float]:
     for c in CWES:
         mine = [f.source for f in flows if f.cwe == c]
         row += [len(mine), mine.count("parameter"), mine.count("request"), sum(name in GUARDS[c] for name in calls)]
-    html = sum(1 for n in ast.walk(fn) if isinstance(n, (ast.JoinedStr, ast.BinOp)) and _origin(n, tracked)
-               and any(isinstance(x, ast.Constant) and isinstance(x.value, str) and "<" in x.value and ">" in x.value for x in ast.walk(n)))
-    reads = sum(1 for n in ast.walk(fn) if isinstance(n, ast.Attribute) and n.attr in REQUEST_FIELDS
-                and dotted(n.value).split(".")[-1] in ("request", "req"))
-    return list(np.log1p(row + [html, reads, sum(v == "parameter" for v in tracked.values())]))
+    reads = sum(_reads_request(n) for n in ast.walk(fn))
+    return list(np.log1p(row + [_html_with_tracked_value(fn, tracked), reads, sum(v == "parameter" for v in tracked.values())]))

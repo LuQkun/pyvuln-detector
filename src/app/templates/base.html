@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}PyVuln{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='icon.svg') }}" alt="" width="28" height="28">PyVuln</a>
+    <nav aria-label="Main">
+      <a href="{{ url_for('index') }}" {% if request.endpoint in ('index', 'scan_code') %}aria-current="page"{% endif %}>Scan code</a>
+      <a href="{{ url_for('how_it_works') }}" {% if request.endpoint == 'how_it_works' %}aria-current="page"{% endif %}>How it works</a>
+      {% if g.user %}<a href="{{ url_for('account') }}" {% if request.endpoint == 'account' %}aria-current="page"{% endif %}>Account</a>
+      {% else %}<a href="{{ url_for('signin') }}" {% if request.endpoint == 'signin' %}aria-current="page"{% endif %}>Sign in</a>{% endif %}
+    </nav>
+  </header>
+  <main id="main">
+    {% for message in get_flashed_messages() %}<p class="note" role="status">{{ message }}</p>{% endfor %}
+    {% block main %}{% endblock %}
+  </main>
+  <footer>Final Year Project, UniKL MIIT. This tool helps you decide what to review first. It does not replace a security review.</footer>
+</body>
+</html>

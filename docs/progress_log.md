@@ -18,6 +18,10 @@ Dates before 22 December 2026 come from the Git history. Screenshots are in `doc
 | 23 Dec 2026 | Fix advice compared with the MITRE CWE mitigations and the OWASP Top 10 (2021) CWE lists | One entry changed: CWE-94 now suggests JSON, not `ast.literal_eval`; `2026-12-23_demo_full.png` |
 | 23 Dec 2026 | Random sample of 60 functions drawn for the label check | `scripts/10_sample_labels.py`; not checked yet |
 | 23 Dec 2026 | Report: Appendices A to C added; first version of the FYP1 slides made | 73 pages, 13 slides |
+| 23 Dec 2026 | Supervisor agreed to start the FYP2 website early. Flask website built for this computer: paste or upload, results with marked lines, fix advice, how it works | FR1 to FR6 covered by tests; `2026-12-23_web_*.jpg` |
+| 23 Dec 2026 | Website limits added: 100 KB, 200 functions, 10 scans a minute, Bandit timeout, security headers, no code in the log | 44 tests pass |
+| 23 Dec 2026 | Slow step found with a hostile file and fixed: one 4 KB expression took 14 seconds, because nested parts were read again and again | Feature values identical for all 1,511 functions, so the model and its scores did not change |
+| 23 Dec 2026 | Accounts added: passkeys, or password with authenticator app; recovery codes, sign-out of all devices, account deletion. No e-mail is collected | 85 tests pass, 38 of them on accounts and attacks (SQL injection, guessing, CSRF, fake site, replay); `2026-12-23_web_signin.jpg`, `2026-12-23_web_account.jpg` |
 
 ## Decisions (team, 23 December 2026)
 
@@ -31,4 +35,5 @@ Dates before 22 December 2026 come from the Git history. Screenshots are in `doc
 - Team: read every entry of `src/remediation/knowledge_base.json` and confirm it.
 - Team: check the 60 sampled labels by hand, each member alone first.
 - FYP2: reduce false alarms.
-- FYP2: file size and function limits, Flask web interface and its tests.
+- FYP2: put the website online (HTTPS, free host) after the supervisor confirms the host and address.
+- Report and slides: add the website, because they still say that it is built in FYP2.

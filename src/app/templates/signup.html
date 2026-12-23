@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Create account | PyVuln{% endblock %}
+{% block main %}
+<div class="narrow">
+  <h1>Create account</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <section class="card">
+    <h2>With a passkey</h2>
+    <p>Your fingerprint, face or device PIN. Nothing to remember, and a fake website cannot steal it.</p>
+    <form class="passkey" data-start="{{ url_for('passkey_new_options') }}" data-finish="{{ url_for('passkey_new') }}">
+      <label for="pk-name">User name</label>
+      <input id="pk-name" name="name" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_\-]+" title="Letters, numbers, - and _" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <button disabled>Create passkey</button>
+      <p class="status" role="alert">Passkeys need JavaScript and an up-to-date browser.</p>
+    </form>
+  </section>
+  <details class="card" {% if error %}open{% endif %}>
+    <summary>Use a password and an authenticator app</summary>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="name">User name</label>
+      <input id="name" name="name" value="{{ name }}" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="password-note">
+      <p id="password-note" class="hint">At least 12 characters. A few random words work well. It cannot be reset by e-mail, so keep it in a password manager.</p>
+      <label for="again">Retype password</label>
+      <input id="again" name="again" type="password" required maxlength="128" autocomplete="new-password">
+      <button>Next: set up the app</button>
+    </form>
+  </details>
+  <p>Already have an account? <a href="{{ url_for('signin') }}">Sign in</a></p>
+</div>
+{% endblock %}

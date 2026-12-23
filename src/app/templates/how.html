@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}How it works | PyVuln{% endblock %}
+{% block main %}
+<div class="intro">
+  <h1>How it works</h1>
+  <p>Two checkers look at each function. If either one reports a weakness, the function is flagged.</p>
+</div>
+<ol class="steps">
+  <li><h2>Split</h2><p>The file is parsed and divided into functions. The code is never run.</p></li>
+  <li><h2>Check with the model</h2><p>A logistic regression model reads the words in the function and follows user input to risky calls. It gives a risk score from 0 to 1. Above {{ "%.3f"|format(threshold) }}, the function is flagged.</p></li>
+  <li><h2>Check with Bandit</h2><p>Bandit compares the code with its rules. Findings of medium or high severity are kept.</p></li>
+  <li><h2>Explain</h2><p>The weakness is matched with fixed advice based on CWE and OWASP guidance. The advice is not written by an AI at scan time.</p></li>
+</ol>
+<section class="prose">
+  <h2>How well it does</h2>
+  <p>The detectors were tested on 1,511 real Python functions, always from projects that the model had not seen.</p>
+  <div class="table"><table>
+    <thead><tr><th scope="col">Detector</th><th scope="col">Vulnerable functions found</th><th scope="col">Safe functions wrongly flagged</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bandit alone</th><td>8.2%</td><td>0.7%</td></tr>
+      <tr><th scope="row">Model alone</th><td>35.0%</td><td>10.9%</td></tr>
+      <tr class="ours"><th scope="row">Both together (this site)</th><td>38.7%</td><td>11.3%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Averages over five test rounds.</p>
+  <h2>What it can miss</h2>
+  <ul>
+    <li>About 6 in 10 vulnerable functions in the test were not found. "No finding" does not mean safe.</li>
+    <li>About 1 in 9 safe functions was flagged by mistake. Check the marked lines before you change anything.</li>
+    <li>Each function is checked alone. A weakness spread over two functions is not seen.</li>
+  </ul>
+  <h2>Your code</h2>
+  <p>The code stays in memory while it is scanned and is then discarded. The log keeps the time, your account number, the size and the number of findings, never the code itself. Remove passwords and keys before you paste code into any website.</p>
+  <h2>Your account</h2>
+  <ul>
+    <li>A passkey works only on this website, so a copy of the site cannot steal it. The website keeps only its public half.</li>
+    <li>A password is accepted only together with a code from an authenticator app. The password is stored as a hash and cannot be read back.</li>
+    <li>No e-mail address or phone number is collected, so no code is sent that somebody could read on the way.</li>
+    <li>You can sign out all devices or delete the account at any time.</li>
+  </ul>
+</section>
+{% endblock %}
