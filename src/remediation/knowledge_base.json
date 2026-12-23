@@ -17,8 +17,8 @@
     "name": "Code injection",
     "owasp": "A03:2021 Injection",
     "why": "User input is run as code or as a template, so an attacker can run their own commands on the server.",
-    "fix": "Do not use eval or exec on input. Read plain values with ast.literal_eval. For web pages, pass the value to a template file instead of joining it into template text.",
-    "example": "value = ast.literal_eval(text)                    # instead of eval(text)\nreturn render_template('hello.html', name=name)   # instead of render_template_string(...)"
+    "fix": "Do not use eval or exec on input. Read data as JSON. For web pages, pass the value to a template file.",
+    "example": "value = json.loads(text)                          # instead of eval(text)\nreturn render_template('hello.html', name=name)   # instead of render_template_string(...)"
   },
   "CWE-601": {
     "name": "Open redirect",
