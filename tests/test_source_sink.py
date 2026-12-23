@@ -1,3 +1,7 @@
+import math, time
+
+import pytest
+
 from src.data.source_sink import FEATURES, features, find_flows
 
 
@@ -35,3 +39,12 @@ def test_code_is_only_parsed():
 def test_feature_row_length_and_guard():
     row = features("def f(u):\n    return redirect(u) if is_safe_url(u) else None")
     assert len(row) == len(FEATURES) and row[FEATURES.index("CWE-601 guards")] > 0
+
+
+def test_html_with_input_is_counted_and_long_expressions_stay_fast():
+    html = FEATURES.index("HTML text with tracked value")
+    assert features('def f(x):\n    return "<b>" + x + "</b>"')[html] == pytest.approx(math.log1p(2))
+    assert features('def f(x):\n    return "<b>" + "x"')[html] == 0
+    start = time.perf_counter()
+    features("def f(x):\n    return " + "+".join(["x"] * 1500))
+    assert time.perf_counter() - start < 3          # reading every nested part again took 9 seconds

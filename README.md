@@ -33,10 +33,37 @@ python scripts/06_demo_scan.py examples/demo_views.py
 python -m pytest
 ```
 
-## Run the app (planned for FYP2)
+## Run the website on this computer
 ```bash
-flask --app src.app run
+python -m flask --app src.app run
 ```
+Open http://localhost:5000. Only this computer can open it. The saved model is needed (see "Run the demo").
+
+Limits: one `.py` file or pasted code, up to 100 KB and 200 functions, 10 scans a minute. Submitted code is held in memory for one scan and is never run, saved or written to the log.
+
+### Accounts
+Visitors can see a sample result. Scanning your own code needs an account, made with one of these:
+- **Passkey** (recommended): fingerprint, face or device PIN (WebAuthn). It is tied to this website, so a fake copy of the site cannot use it.
+- **Password and authenticator app**: the six-digit code is always needed, and each code works once.
+
+No e-mail address is collected. Eight recovery codes are shown once at sign-up.
+
+| Attack | What stops it |
+|---|---|
+| SQL injection | Every value is a query parameter; user names allow only letters, numbers, `-` and `_` |
+| Password guessing | 10 tries per user name in 15 minutes, 20 per address in a minute, scrypt hashes, second factor |
+| Phishing | Passkeys check the website address. App codes can still be typed into a fake site, so passkeys are recommended |
+| Cross-site request forgery | A token in every form and script request; SameSite cookie |
+| Stolen cookie | HttpOnly and short sessions that end on the server at sign-out; account changes need a sign-in from the last 10 minutes |
+| Too many requests | Limits for each address and account, 2 scans at once, size limits. A large DDoS must be stopped in front of the site, by the host or a service such as Cloudflare |
+
+Accounts are kept in `instance/pyvuln.db` and the secret key in `instance/secret_key`. Neither is in Git. Back up both together: without the key, authenticator apps stop working.
+
+### Before the website goes online
+- Set `PYVULN_ORIGIN` to the public address, for example `https://pyvuln.example`. This also turns on secure cookies. Passkeys made for `localhost` do not work there.
+- Set Flask's `ProxyFix` for the host, so that the limits count each visitor and not the host's own address.
+- Run gunicorn with one worker and several threads, because the limits are kept in memory.
+- Use a host with a disk that is kept after a restart, or the accounts are lost.
 
 ## Notes
 - The prototype analyses code statically and never executes it.
@@ -49,6 +76,8 @@ flask --app src.app run
 - [x] CodeBERT fine-tuning and algorithm comparison
 - [x] Evaluation vs Bandit (first results)
 - [x] Remediation mapping (advice text still to be reviewed by the team)
-- [ ] Flask app
-- [ ] Testing
+- [x] Flask app (local)
+- [x] Accounts with passkeys and authenticator app
+- [x] Functional and security tests of the scanner and the website
+- [ ] Usability check
 - [ ] Deployment

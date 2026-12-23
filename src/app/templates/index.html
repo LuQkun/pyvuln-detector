@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Scan Python code | PyVuln{% endblock %}
+{% block main %}
+<div class="intro">
+  <h1>Find weak spots in your Python code</h1>
+  <p>Every function is checked by a trained model and by Bandit. You see the weakness, the lines behind it and how to fix it.</p>
+</div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="scan">
+  {% if not g.user %}
+  <section class="welcome">
+    <h2>Sign in to scan your own code</h2>
+    <p>An account keeps the scanner fair for everyone. You need only a user name and a passkey: your fingerprint, face or device PIN. No e-mail address is asked for.</p>
+    <p class="row"><a class="button" href="{{ url_for('signup') }}">Create account</a> <a class="button plain" href="{{ url_for('signin') }}">Sign in</a></p>
+    <h2>Just looking?</h2>
+    <p>See the full result for a sample file with 8 functions. No account is needed.</p>
+    <p class="row"><a class="button plain" href="{{ url_for('sample') }}">See a sample scan</a></p>
+  </section>
+  {% else %}
+  <form id="scan" action="{{ url_for('scan_code') }}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="editor">
+      <div class="editor-bar">
+        <label for="code">Python code</label>
+        <a href="{{ url_for('index', sample=1) }}">Load sample code</a>
+      </div>
+      <textarea id="code" name="code" rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"
+        placeholder="def download():&#10;    ...">{{ "\n" ~ code }}</textarea>
+    </div>
+    <div class="actions">
+      <div class="file">
+        <label for="file">Or choose a .py file</label>
+        <input id="file" name="file" type="file" accept=".py" aria-describedby="file-note">
+        <p id="file-note">Up to {{ max_kb }} KB and {{ max_functions }} functions. If you choose a file, the text box is ignored.</p>
+      </div>
+      <button type="submit">Scan code</button>
+    </div>
+    <p id="busy" class="busy" role="status"></p>
+  </form>
+  {% endif %}
+  <aside>
+    <h2>What it looks for</h2>
+    <ul class="cwes">
+      <li><b>CWE-22</b> Path traversal</li>
+      <li><b>CWE-79</b> Cross-site scripting</li>
+      <li><b>CWE-94</b> Code injection</li>
+      <li><b>CWE-601</b> Open redirect</li>
+      <li><b>CWE-918</b> Server-side request forgery</li>
+    </ul>
+    <p>Bandit's rules add others, such as SQL injection and OS command injection.</p>
+    <h2>What happens to your code</h2>
+    <p>It is read, never run. It is not saved, and it is gone when the result is shown.</p>
+  </aside>
+</div>
+{% endblock %}

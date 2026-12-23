@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Your recovery codes | PyVuln{% endblock %}
+{% block main %}
+<div class="narrow">
+  <h1>Save your recovery codes</h1>
+  <section class="card">
+    <p>If you lose your phone or passkey, one of these codes lets you in. Each code works once. They are shown only for ten minutes and cannot be shown again.</p>
+    <ul class="codes">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+    <p>Keep them in a password manager or print them. Do not leave them in a chat or an e-mail.</p>
+    <p class="row"><a class="button" href="{{ url_for('index') }}">I saved them</a></p>
+  </section>
+</div>
+{% endblock %}

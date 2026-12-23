@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Set up your authenticator app | PyVuln{% endblock %}
+{% block main %}
+<div class="narrow">
+  <h1>Set up your authenticator app</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <section class="card">
+    <p>Scan this code with an app such as Google Authenticator or Microsoft Authenticator.</p>
+    <div class="qr">{{ qr|safe }}</div>
+    <p>Cannot scan it? Type this key into the app: <code class="secret">{{ secret }}</code></p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="code">6-digit code from the app</label>
+      <input id="code" name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus>
+      <button>Create account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
