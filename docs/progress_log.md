@@ -13,12 +13,18 @@ Dates before 22 December 2026 come from the Git history. Screenshots are in `doc
 | 22 Dec 2026 | Source-to-sink features added and tested with nested cross-validation | Macro-F1 0.281 to 0.352, 95% interval of the gain +0.022 to +0.113 |
 | 22 Dec 2026 | Final model saved with threshold and SHA-256 hash; scanner, fix advice and new demo written | 21 tests pass; 205 lines scanned in 5.4 to 6.1 s; `2026-12-22_demo_*.png`, `2026-12-22_tests.png` |
 | 22 Dec 2026 | Report: Chapters 1 to 3 updated, FYP1 parts of Chapters 4 and 5 written | Report on the Desktop |
+| 23 Dec 2026 | Team decisions recorded below; report Section 3.10 and Chapter 5 worded to match | No score changed |
+
+## Decisions (team, 23 December 2026)
+
+1. The false-positive target (at most five points above Bandit) is not met. The threshold, the target and the results stay as they are, and reducing false alarms is FYP2 work.
+2. The main result counts every medium or high Bandit finding. The result for the five selected CWEs is shown separately. The first plan counted only the five CWEs; this was changed after the first results, and the report says so.
+3. Objective 2 says "trained", not "fine-tuned", because the main model is logistic regression.
 
 ## Open points
 
-- Supervisor: the false-positive target (at most five points above Bandit) is not met; keep, change the threshold, or change the target?
-- Supervisor: count all Bandit findings, or only the five selected CWEs?
-- Supervisor: Objective 2 now says "trained", not "fine-tuned", machine learning model.
+- Supervisor: confirm the three decisions above.
 - Team: check every entry of `src/remediation/knowledge_base.json` against the CWE and OWASP pages.
 - Team: check a random sample of the labels by hand.
+- FYP2: reduce false alarms.
 - FYP2: file size and function limits, Flask web interface and its tests.
